@@ -207,11 +207,30 @@ resource "aws_instance" "myapp-server" {
   associate_public_ip_address = true
   key_name               = aws_key_pair.ssh-key.key_name
 
-  user_data =file(var.script_path)
+  #user_data =file(var.script_path)
 
   # EC2-Instanz bei Änderung des User Data ersetzen
   user_data_replace_on_change = true
 
+  connection {
+    type        = "ssh"
+    user        = "ec2-user"
+    private_key = file(var.private_key_path)
+    host        = self.public_ip
+  }
+
+  provisioner "file" {
+    source      = var.script_path
+    destination = "/home/ec2-user/entry-script.sh"
+  }
+
+  provisioner "remote-exec" {
+    script = "entry-script.sh"
+  }
+
+prosioner "local-exec" {
+    command = "echo ${self.public_ip} > public_ip.txt"
+  }
 
   tags = {
     Name = "${var.env_prefix}-server"
