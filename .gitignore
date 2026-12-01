@@ -1,0 +1,6 @@
+*.tfstate
+*.tfstate.backup
+*.terraform/
+providers.tf
+*.tfvars
+Terraform.txt
